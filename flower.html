@@ -2,349 +2,339 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Digital Flower</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Flower Garden</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #c8eaff;
-    font-family: sans-serif;
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0d1117}
+  canvas{display:block;width:100%;height:100%}
+  #ui{
+    position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+    display:flex;gap:12px;z-index:10;
   }
-
-  .flower-scene {
-    width: 380px;
-    min-height: 560px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    background: linear-gradient(180deg, #c8eaff 0%, #e8f7ff 60%, #d6f0c8 100%);
-    border-radius: 24px;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 12px 48px #00000022;
+  .btn{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.15);
+    color:rgba(255,255,255,0.85);
+    font-family:'Georgia',serif;font-size:13px;
+    letter-spacing:0.05em;padding:9px 22px;border-radius:40px;
+    cursor:pointer;backdrop-filter:blur(14px);
+    transition:background .3s,border-color .3s,transform .15s,box-shadow .3s;
   }
-
-  .sky-sun {
-    position: absolute;
-    top: 32px;
-    right: 70px;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: #ffe066;
-    box-shadow: 0 0 0 14px #fff6a044, 0 0 0 32px #ffe06618;
-    animation: sunpulse 4s ease-in-out infinite;
+  .btn:hover{
+    background:rgba(255,255,255,0.14);
+    border-color:rgba(255,255,255,0.28);
+    transform:translateY(-2px);
+    box-shadow:0 4px 20px rgba(0,0,0,0.25);
   }
-  @keyframes sunpulse {
-    0%,100% { box-shadow: 0 0 0 14px #fff6a044, 0 0 0 32px #ffe06618; }
-    50% { box-shadow: 0 0 0 22px #fff6a055, 0 0 0 44px #ffe06625; }
-  }
-
-  .cloud {
-    position: absolute;
-    top: 42px;
-    left: 50px;
-    animation: clouddrift 18s linear infinite;
-    opacity: 0.7;
-  }
-  .cloud2 {
-    top: 68px;
-    left: 180px;
-    animation: clouddrift 26s linear infinite;
-    animation-delay: -7s;
-    opacity: 0.5;
-    transform: scale(0.7);
-  }
-  @keyframes clouddrift {
-    0% { transform: translateX(0); }
-    50% { transform: translateX(40px); }
-    100% { transform: translateX(0); }
-  }
-
-  .ground {
-    width: 100%;
-    height: 70px;
-    background: linear-gradient(180deg, #8bc97a 0%, #5a9c42 100%);
-    border-radius: 0 0 24px 24px;
-    flex-shrink: 0;
-  }
-
-  .plant-container {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  svg.plant-svg {
-    width: 280px;
-    height: 440px;
-    overflow: visible;
-  }
-
-  .stem-path {
-    stroke: #4a8c5c;
-    stroke-width: 7;
-    fill: none;
-    stroke-linecap: round;
-    stroke-dasharray: 380;
-    stroke-dashoffset: 380;
-    animation: growstem 1.4s cubic-bezier(0.22,1,0.36,1) 0.2s forwards;
-  }
-  @keyframes growstem {
-    to { stroke-dashoffset: 0; }
-  }
-
-  .leaf {
-    opacity: 0;
-    transform-origin: center;
-    animation: leafbloom 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;
-    transform-box: fill-box;
-  }
-  .leaf1 { animation-delay: 0.7s; }
-  .leaf2 { animation-delay: 1.0s; }
-  .leaf3 { animation-delay: 1.2s; }
-
-  @keyframes leafbloom {
-    0% { opacity: 0; transform: scale(0) rotate(-30deg); }
-    100% { opacity: 1; transform: scale(1) rotate(0deg); }
-  }
-
-  .leaf-sway {
-    animation: leafsway 3.5s ease-in-out infinite;
-    transform-origin: 50% 100%;
-    transform-box: fill-box;
-  }
-  .leaf-sway2 {
-    animation: leafsway2 4s ease-in-out infinite;
-    transform-origin: 50% 100%;
-    transform-box: fill-box;
-  }
-  @keyframes leafsway {
-    0%,100% { transform: rotate(-4deg); }
-    50% { transform: rotate(5deg); }
-  }
-  @keyframes leafsway2 {
-    0%,100% { transform: rotate(4deg); }
-    50% { transform: rotate(-5deg); }
-  }
-
-  .petal {
-    opacity: 0;
-    transform-origin: 50% 75%;
-    transform-box: fill-box;
-    animation: petalopen 0.6s cubic-bezier(0.34,1.46,0.64,1) forwards;
-  }
-  .petal:nth-child(1) { animation-delay: 1.5s; }
-  .petal:nth-child(2) { animation-delay: 1.65s; }
-  .petal:nth-child(3) { animation-delay: 1.8s; }
-  .petal:nth-child(4) { animation-delay: 1.95s; }
-  .petal:nth-child(5) { animation-delay: 2.1s; }
-  .petal:nth-child(6) { animation-delay: 2.25s; }
-  .petal:nth-child(7) { animation-delay: 2.4s; }
-  .petal:nth-child(8) { animation-delay: 2.55s; }
-
-  @keyframes petalopen {
-    0% { opacity: 0; transform: scale(0) rotate(0deg); }
-    60% { opacity: 1; transform: scale(1.15); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-
-  .petal-sway {
-    animation: petalsway 5s ease-in-out infinite;
-    transform-origin: 130px 150px;
-  }
-  @keyframes petalsway {
-    0%,100% { transform: rotate(-1.5deg); }
-    25% { transform: rotate(0.5deg); }
-    50% { transform: rotate(1.5deg); }
-    75% { transform: rotate(-0.5deg); }
-  }
-
-  .flower-center {
-    opacity: 0;
-    transform-origin: 50% 50%;
-    transform-box: fill-box;
-    animation: centerbloom 0.5s cubic-bezier(0.34,1.56,0.64,1) 2.7s forwards;
-  }
-  @keyframes centerbloom {
-    0% { opacity:0; transform: scale(0); }
-    70% { transform: scale(1.18); }
-    100% { opacity:1; transform: scale(1); }
-  }
-
-  .pollen-dot {
-    opacity: 0;
-    animation: pollenpop 0.4s ease-out forwards;
-  }
-  .pollen-dot:nth-child(1) { animation-delay: 3s; }
-  .pollen-dot:nth-child(2) { animation-delay: 3.2s; }
-  .pollen-dot:nth-child(3) { animation-delay: 3.4s; }
-  .pollen-dot:nth-child(4) { animation-delay: 3.6s; }
-  .pollen-dot:nth-child(5) { animation-delay: 3.8s; }
-  .pollen-dot:nth-child(6) { animation-delay: 4.0s; }
-  @keyframes pollenpop {
-    to { opacity: 1; }
-  }
-
-  .dewdrop {
-    opacity: 0;
-    animation: dewfade 1s ease-out forwards;
-  }
-  .dewdrop:nth-child(1) { animation-delay: 3.5s; }
-  .dewdrop:nth-child(2) { animation-delay: 3.8s; }
-  .dewdrop:nth-child(3) { animation-delay: 4.1s; }
-  @keyframes dewfade {
-    to { opacity: 0.7; }
-  }
-
-  .butterfly {
-    opacity: 0;
-    animation: bflyenter 1s ease-out 4.5s forwards;
-  }
-  @keyframes bflyenter {
-    0% { opacity: 0; transform: translate(-80px, 20px) scale(0.6); }
-    100% { opacity: 1; transform: translate(0,0) scale(1); }
-  }
-  .bfly-wing {
-    transform-origin: 50% 100%;
-    transform-box: fill-box;
-    animation: wingflap 0.38s ease-in-out infinite alternate;
-  }
-  .bfly-wing2 {
-    transform-origin: 50% 100%;
-    transform-box: fill-box;
-    animation: wingflap2 0.38s ease-in-out infinite alternate;
-  }
-  @keyframes wingflap {
-    from { transform: scaleY(1) scaleX(1); }
-    to { transform: scaleY(0.3) scaleX(0.8); }
-  }
-  @keyframes wingflap2 {
-    from { transform: scaleY(1) scaleX(-1); }
-    to { transform: scaleY(0.3) scaleX(-0.8); }
-  }
-  .bfly-float {
-    animation: bflyfloat 2.4s ease-in-out infinite;
-  }
-  @keyframes bflyfloat {
-    0%,100% { transform: translate(0,0); }
-    50% { transform: translate(4px, -8px); }
-  }
-
-  .particle {
-    animation: particledrift linear infinite;
-    opacity: 0;
-  }
-  .particle:nth-child(1) { animation-duration: 7s; animation-delay: 5s; }
-  .particle:nth-child(2) { animation-duration: 9s; animation-delay: 6s; }
-  .particle:nth-child(3) { animation-duration: 11s; animation-delay: 7s; }
-  .particle:nth-child(4) { animation-duration: 8s; animation-delay: 8s; }
-  @keyframes particledrift {
-    0% { opacity:0; transform: translateY(0) translateX(0) scale(1); }
-    10% { opacity: 0.8; }
-    80% { opacity: 0.5; }
-    100% { opacity:0; transform: translateY(-120px) translateX(25px) scale(0.4); }
+  .btn:active{transform:translateY(0) scale(0.97)}
+  .btn.on{
+    background:rgba(255,220,160,0.16);
+    border-color:rgba(255,200,100,0.45);
+    color:#ffd580;
   }
 </style>
 </head>
 <body>
-
-<div class="flower-scene">
-  <div class="sky-sun"></div>
-
-  <div class="cloud">
-    <svg width="90" height="36" viewBox="0 0 90 36" fill="none">
-      <ellipse cx="45" cy="24" rx="38" ry="14" fill="white" opacity="0.9"/>
-      <ellipse cx="28" cy="22" rx="20" ry="16" fill="white" opacity="0.9"/>
-      <ellipse cx="62" cy="22" rx="18" ry="13" fill="white" opacity="0.9"/>
-    </svg>
-  </div>
-  <div class="cloud cloud2">
-    <svg width="90" height="36" viewBox="0 0 90 36" fill="none">
-      <ellipse cx="45" cy="24" rx="38" ry="14" fill="white" opacity="0.9"/>
-      <ellipse cx="28" cy="22" rx="20" ry="16" fill="white" opacity="0.9"/>
-      <ellipse cx="62" cy="22" rx="18" ry="13" fill="white" opacity="0.9"/>
-    </svg>
-  </div>
-
-  <div class="plant-container">
-    <svg class="plant-svg" viewBox="0 0 260 420">
-
-      <g class="petal-sway" style="animation-delay:3s">
-        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#f4a261" opacity="0.92" transform="rotate(0 130 150)"/></g>
-        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#e8607a" opacity="0.92" transform="rotate(45 130 150)"/></g>
-        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#f4a261" opacity="0.92" transform="rotate(90 130 150)"/></g>
-        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#e8607a" opacity="0.92" transform="rotate(135 130 150)"/></g>
-        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#f4a261" opacity="0.92" transform="rotate(180 130 150)"/></g>
-        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#e8607a" opacity="0.92" transform="rotate(225 130 150)"/></g>
-        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#f4a261" opacity="0.92" transform="rotate(270 130 150)"/></g>
-        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#e8607a" opacity="0.92" transform="rotate(315 130 150)"/></g>
-      </g>
-
-      <g class="flower-center">
-        <circle cx="130" cy="150" r="26" fill="#f9c74f"/>
-        <circle cx="130" cy="150" r="18" fill="#f3a020"/>
-        <circle cx="130" cy="150" r="10" fill="#e07b00" opacity="0.7"/>
-        <circle cx="124" cy="144" r="3" fill="#ffffff55" opacity="0.7"/>
-
-        <circle cx="130" cy="124" r="3.5" fill="#f9c74f" class="pollen-dot"/>
-        <circle cx="150" cy="136" r="3" fill="#f9e44f" class="pollen-dot"/>
-        <circle cx="148" cy="162" r="3.5" fill="#f9c74f" class="pollen-dot"/>
-        <circle cx="130" cy="172" r="2.5" fill="#f9e44f" class="pollen-dot"/>
-        <circle cx="112" cy="162" r="3" fill="#f9c74f" class="pollen-dot"/>
-        <circle cx="110" cy="138" r="3.5" fill="#f9e44f" class="pollen-dot"/>
-
-        <circle cx="120" cy="130" r="2" fill="#fff5d0" class="dewdrop"/>
-        <circle cx="138" cy="127" r="1.5" fill="#fff5d0" class="dewdrop"/>
-        <circle cx="145" cy="143" r="1.7" fill="#fff5d0" class="dewdrop"/>
-      </g>
-
-      <path class="stem-path"
-        d="M130,390 C130,380 126,360 128,320 C130,290 122,265 125,230 C128,195 120,175 130,155"/>
-
-      <g class="leaf leaf1 leaf-sway" style="transform-origin: 100px 280px;">
-        <ellipse cx="90" cy="265" rx="38" ry="17" fill="#5aaa6e" transform="rotate(-30 90 265)"/>
-        <path d="M105,278 Q75,260 60,252" stroke="#3a8050" stroke-width="1.5" fill="none" opacity="0.6" transform="rotate(-30 90 265)"/>
-      </g>
-
-      <g class="leaf leaf2 leaf-sway2" style="transform-origin: 160px 305px;">
-        <ellipse cx="170" cy="295" rx="36" ry="16" fill="#4fa262" transform="rotate(28 170 295)"/>
-        <path d="M155,306 Q185,290 198,282" stroke="#3a8050" stroke-width="1.5" fill="none" opacity="0.6" transform="rotate(28 170 295)"/>
-      </g>
-
-      <g class="leaf leaf3 leaf-sway" style="transform-origin: 110px 225px; animation-delay:1.5s;">
-        <ellipse cx="100" cy="215" rx="28" ry="12" fill="#63ba78" transform="rotate(-22 100 215)"/>
-      </g>
-
-      <g class="butterfly" style="transform: translate(68px, 105px);">
-        <g class="bfly-float">
-          <ellipse class="bfly-wing" cx="-12" cy="0" rx="16" ry="11" fill="#a78bfa" opacity="0.85"/>
-          <ellipse class="bfly-wing" cx="-10" cy="6" rx="11" ry="8" fill="#c4b5fd" opacity="0.7"/>
-          <ellipse class="bfly-wing2" cx="12" cy="0" rx="16" ry="11" fill="#a78bfa" opacity="0.85"/>
-          <ellipse class="bfly-wing2" cx="10" cy="6" rx="11" ry="8" fill="#c4b5fd" opacity="0.7"/>
-          <ellipse cx="0" cy="2" rx="3" ry="8" fill="#4c1d95" opacity="0.9"/>
-          <line x1="-2" y1="-6" x2="-14" y2="-20" stroke="#4c1d95" stroke-width="1" opacity="0.7"/>
-          <line x1="2" y1="-6" x2="14" y2="-20" stroke="#4c1d95" stroke-width="1" opacity="0.7"/>
-          <circle cx="-14" cy="-20" r="2" fill="#a78bfa"/>
-          <circle cx="14" cy="-20" r="2" fill="#a78bfa"/>
-        </g>
-      </g>
-
-      <circle cx="105" cy="200" r="4" fill="#f9c74f" opacity="0.7" class="particle"/>
-      <circle cx="152" cy="175" r="3" fill="#f4a261" opacity="0.6" class="particle"/>
-      <circle cx="120" cy="180" r="2.5" fill="#e8607a" opacity="0.5" class="particle"/>
-      <circle cx="145" cy="195" r="2" fill="#f9c74f" opacity="0.65" class="particle"/>
-    </svg>
-  </div>
-
-  <div class="ground"></div>
+<canvas id="c"></canvas>
+<div id="ui">
+  <button class="btn" id="bBloom">✦ Bloom</button>
+  <button class="btn" id="bWind">~ Wind</button>
+  <button class="btn" id="bDay">☀ Day</button>
+  <button class="btn" id="bRain">⋮ Rain</button>
 </div>
+<script>
+const cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
+let W,H;
+function resize(){W=cvs.width=window.innerWidth;H=cvs.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
 
+let clock=0;
+let wind=0,targetWind=0;
+let dayAmt=0,targetDay=0;
+let bloomAmt=0,targetBloom=1;
+let rainOn=false;
+
+function lerp(a,b,t){return a+(b-a)*t}
+function smoothstep(t){return t*t*(3-2*t)}
+function rgba(r,g,b,a){return`rgba(${r},${g},${b},${a})`}
+function lerpRGB(c1,c2,t){
+  return[Math.round(lerp(c1[0],c2[0],t)),Math.round(lerp(c1[1],c2[1],t)),Math.round(lerp(c1[2],c2[2],t))]
+}
+
+// Rain drops
+const drops=[];
+function spawnDrop(){
+  drops.push({x:Math.random()*W,y:-10,vy:14+Math.random()*8,vx:wind*18-4,len:12+Math.random()*10});
+}
+
+// Fallen petals
+const fallen=[];
+function spawnPetal(x,y,col){
+  fallen.push({
+    x,y,vx:(Math.random()-.5)*1.5+wind*3,vy:-1-Math.random()*1.5,
+    rot:Math.random()*Math.PI*2,rotV:(Math.random()-.5)*0.06,
+    size:4+Math.random()*5,col,life:1,decay:0.004+Math.random()*0.003,
+    wobble:Math.random()*Math.PI*2,wobbleSpeed:0.03+Math.random()*0.02
+  });
+}
+
+// Fireflies
+const flies=Array.from({length:18},()=>({
+  x:Math.random()*window.innerWidth*.8+window.innerWidth*.1,
+  y:Math.random()*window.innerHeight*.5+window.innerHeight*.2,
+  vx:(Math.random()-.5)*0.4,vy:(Math.random()-.5)*0.3,
+  phase:Math.random()*Math.PI*2
+}));
+
+// Bezier stem point
+function stemPoint(p0x,p0y,p1x,p1y,p2x,p2y,p3x,p3y,t){
+  const mt=1-t;
+  return{
+    x:mt*mt*mt*p0x+3*mt*mt*t*p1x+3*mt*t*t*p2x+t*t*t*p3x,
+    y:mt*mt*mt*p0y+3*mt*mt*t*p1y+3*mt*t*t*p2y+t*t*t*p3y
+  };
+}
+
+const FLOWERS=[
+  {rx:.50,ry:.88,stemH:.42,phase:0,petals:10,petalLen:38,petalW:0.42,
+   colorInner:[255,200,220],colorOuter:[230,100,160],center:[250,150,50],
+   leaves:[{t:.35,dir:-1,sz:46},{t:.62,dir:1,sz:38}],wobble:1.0,swayFreq:0.55},
+  {rx:.24,ry:.90,stemH:.34,phase:1.4,petals:8,petalLen:30,petalW:0.38,
+   colorInner:[210,195,255],colorOuter:[140,110,230],center:[255,210,80],
+   leaves:[{t:.48,dir:1,sz:34}],wobble:1.2,swayFreq:0.62},
+  {rx:.75,ry:.91,stemH:.37,phase:2.7,petals:12,petalLen:28,petalW:0.35,
+   colorInner:[180,235,200],colorOuter:[60,180,120],center:[255,235,100],
+   leaves:[{t:.40,dir:-1,sz:38},{t:.68,dir:1,sz:30}],wobble:0.9,swayFreq:0.50},
+  {rx:.38,ry:.93,stemH:.28,phase:0.8,petals:6,petalLen:22,petalW:0.50,
+   colorInner:[255,230,180],colorOuter:[230,160,60],center:[200,80,30],
+   leaves:[{t:.55,dir:1,sz:28}],wobble:1.4,swayFreq:0.70},
+  {rx:.64,ry:.92,stemH:.30,phase:2.1,petals:9,petalLen:24,petalW:0.40,
+   colorInner:[200,240,255],colorOuter:[80,180,230],center:[255,220,100],
+   leaves:[{t:.45,dir:-1,sz:30}],wobble:1.1,swayFreq:0.58}
+];
+
+function drawSky(){
+  const n1=[13,17,23],n2=[8,10,18],d1=[135,185,235],d2=[210,235,255];
+  const c1=lerpRGB(n1,d1,dayAmt),c2=lerpRGB(n2,d2,dayAmt);
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,`rgb(${c1})`);g.addColorStop(1,`rgb(${c2})`);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+
+function drawStars(){
+  const alpha=(1-dayAmt)*0.9;if(alpha<0.01)return;
+  for(let i=0;i<120;i++){
+    const sx=((i*137.508+31)%W),sy=((i*91.3+17)%(H*0.6));
+    const twinkle=0.5+0.5*Math.sin(clock*1.5+i*2.3);
+    ctx.beginPath();ctx.arc(sx,sy,i%5===0?1.5:0.9,0,Math.PI*2);
+    ctx.fillStyle=rgba(255,255,220,alpha*twinkle);ctx.fill();
+  }
+}
+
+function drawCelestials(){
+  const moonA=1-dayAmt;
+  if(moonA>0.02){
+    const mx=W*.82,my=H*.10;
+    ctx.save();ctx.globalAlpha=moonA;
+    const mg=ctx.createRadialGradient(mx,my,0,mx,my,55);
+    mg.addColorStop(0,rgba(255,240,180,0.25));mg.addColorStop(1,rgba(0,0,0,0));
+    ctx.fillStyle=mg;ctx.beginPath();ctx.arc(mx,my,55,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(mx,my,22,0,Math.PI*2);ctx.fillStyle='#faf0c0';ctx.fill();
+    ctx.beginPath();ctx.arc(mx+12,my-3,18,0,Math.PI*2);
+    ctx.fillStyle=`rgb(${lerpRGB([13,17,23],[135,185,235],dayAmt)})`;ctx.fill();
+    ctx.restore();
+  }
+  const sunA=dayAmt;
+  if(sunA>0.02){
+    const sx=W*.12,sy=H*.10;
+    ctx.save();ctx.globalAlpha=sunA;
+    for(let i=0;i<16;i++){
+      const ra=(i/16)*Math.PI*2+clock*0.15;
+      const inner=26,outer=42+Math.sin(clock*2+i)*4;
+      ctx.beginPath();ctx.moveTo(sx+Math.cos(ra)*inner,sy+Math.sin(ra)*inner);
+      ctx.lineTo(sx+Math.cos(ra)*outer,sy+Math.sin(ra)*outer);
+      ctx.strokeStyle=rgba(255,200,80,0.5);ctx.lineWidth=2;ctx.stroke();
+    }
+    const sg=ctx.createRadialGradient(sx,sy,0,sx,sy,22);
+    sg.addColorStop(0,'#fff8d0');sg.addColorStop(1,'#f5a623');
+    ctx.beginPath();ctx.arc(sx,sy,20,0,Math.PI*2);ctx.fillStyle=sg;ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawFireflies(){
+  const a=(1-dayAmt)*0.9;if(a<0.02)return;
+  for(const f of flies){
+    f.x+=f.vx;f.y+=f.vy;
+    if(f.x<0||f.x>W)f.vx*=-1;
+    if(f.y<H*0.1||f.y>H*0.9)f.vy*=-1;
+    f.vx+=((Math.random()-.5)*0.04);f.vy+=((Math.random()-.5)*0.03);
+    f.vx=Math.max(-0.8,Math.min(0.8,f.vx));f.vy=Math.max(-0.6,Math.min(0.6,f.vy));
+    const glow=0.5+0.5*Math.sin(clock*3+f.phase);
+    const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,10);
+    g.addColorStop(0,rgba(200,255,180,a*glow));g.addColorStop(1,rgba(180,255,150,0));
+    ctx.beginPath();ctx.arc(f.x,f.y,10,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    ctx.beginPath();ctx.arc(f.x,f.y,2,0,Math.PI*2);
+    ctx.fillStyle=rgba(220,255,200,a*glow);ctx.fill();
+  }
+}
+
+function drawGround(){
+  const gy=H*.86;
+  const gc=ctx.createLinearGradient(0,gy,0,H);
+  const dg=lerpRGB([10,30,15],[30,80,30],dayAmt);
+  const lg=lerpRGB([15,45,20],[60,140,60],dayAmt);
+  gc.addColorStop(0,`rgb(${lg})`);gc.addColorStop(1,`rgb(${dg})`);
+  ctx.fillStyle=gc;
+  ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  const count=Math.floor(W/9);
+  for(let i=0;i<count;i++){
+    const bx=(i/count)*W+((i*17)%9-4);
+    const bh=10+((i*31)%18);
+    const sw=Math.sin(clock*0.7+(i*.3))*3*(1+wind*3)+wind*5;
+    ctx.beginPath();ctx.moveTo(bx,gy);
+    ctx.quadraticCurveTo(bx+sw*.7,gy-bh*.55,bx+sw,gy-bh);
+    const col=i%3===0?`rgb(${lerpRGB([20,70,25],[70,160,70],dayAmt)})`:`rgb(${lerpRGB([15,55,20],[55,130,55],dayAmt)})`;
+    ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.globalAlpha=0.8;ctx.stroke();ctx.globalAlpha=1;
+  }
+}
+
+function drawFlower(fl){
+  const bx=fl.rx*W,groundY=fl.ry*H;
+  const stemLen=fl.stemH*H;
+  const bloom=smoothstep(Math.min(bloomAmt*1.3,1));
+  const swayAng=Math.sin(clock*fl.swayFreq+fl.phase)*fl.wobble*(1+wind*2.5);
+  const swayX=swayAng*stemLen*0.18;
+  const p0x=bx,p0y=groundY;
+  const p3x=bx+swayX,p3y=groundY-stemLen*bloom;
+  const p1x=bx+swayX*0.1,p1y=groundY-stemLen*0.35*bloom;
+  const p2x=bx+swayX*0.6,p2y=groundY-stemLen*0.7*bloom;
+
+  for(const lf of fl.leaves){
+    if(bloom<0.1)continue;
+    const lpt=stemPoint(p0x,p0y,p1x,p1y,p2x,p2y,p3x,p3y,lf.t);
+    const dt=0.01;
+    const lpt2=stemPoint(p0x,p0y,p1x,p1y,p2x,p2y,p3x,p3y,lf.t+dt);
+    const stemAngle=Math.atan2(lpt2.y-lpt.y,lpt2.x-lpt.x);
+    const leafAngle=stemAngle+(lf.dir>0?-Math.PI*.35:Math.PI*.35);
+    const leafBend=Math.sin(clock*fl.swayFreq+fl.phase)*0.12*(1+wind*1.5)*lf.dir;
+    const lsz=lf.sz*bloom;
+    ctx.save();ctx.translate(lpt.x,lpt.y);ctx.rotate(leafAngle+leafBend);
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.bezierCurveTo(lsz*.5,-lsz*.25,lsz*.9,-lsz*.12,lsz,0);
+    ctx.bezierCurveTo(lsz*.9,lsz*.22,lsz*.5,lsz*.18,0,0);
+    const leafC=lerpRGB([10,50,15],[50,140,60],dayAmt);
+    ctx.fillStyle=`rgb(${leafC})`;ctx.globalAlpha=0.88*bloom;ctx.fill();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(lsz,0);
+    ctx.strokeStyle=`rgb(${lerpRGB([8,40,12],[40,110,45],dayAmt)})`;
+    ctx.lineWidth=0.8;ctx.globalAlpha=0.6*bloom;ctx.stroke();ctx.globalAlpha=1;
+    ctx.restore();
+  }
+
+  ctx.beginPath();ctx.moveTo(p0x,p0y);ctx.bezierCurveTo(p1x,p1y,p2x,p2y,p3x,p3y);
+  ctx.lineWidth=3+bloom*1.5;ctx.lineCap='round';
+  ctx.strokeStyle=`rgb(${lerpRGB([10,45,15],[45,120,50],dayAmt)})`;ctx.stroke();
+
+  if(bloom<0.01)return;
+  const fx=p3x,fy=p3y;
+
+  if(dayAmt<0.6){
+    const g=ctx.createRadialGradient(fx,fy,0,fx,fy,fl.petalLen*1.4);
+    const gc2=fl.colorOuter;
+    g.addColorStop(0,rgba(gc2[0],gc2[1],gc2[2],0.12*(1-dayAmt)));
+    g.addColorStop(1,rgba(gc2[0],gc2[1],gc2[2],0));
+    ctx.beginPath();ctx.arc(fx,fy,fl.petalLen*1.4,0,Math.PI*2);
+    ctx.fillStyle=g;ctx.fill();
+  }
+
+  const rotOffset=clock*0.08+fl.phase;
+  for(let i=0;i<fl.petals;i++){
+    const pa=(i/fl.petals)*Math.PI*2+rotOffset;
+    const pLen=fl.petalLen*bloom,pW=fl.petalW;
+    const wobble=Math.sin(clock*1.2+i*0.8+fl.phase)*0.04*(1+wind);
+    ctx.save();ctx.translate(fx,fy);ctx.rotate(pa+wobble);
+    const pg=ctx.createLinearGradient(0,0,pLen,0);
+    pg.addColorStop(0,rgba(fl.colorInner[0],fl.colorInner[1],fl.colorInner[2],0.95));
+    pg.addColorStop(1,rgba(fl.colorOuter[0],fl.colorOuter[1],fl.colorOuter[2],0.85));
+    ctx.fillStyle=pg;
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.bezierCurveTo(pLen*0.3,-pLen*pW,pLen*0.7,-pLen*pW*0.8,pLen,0);
+    ctx.bezierCurveTo(pLen*0.7,pLen*pW*0.8,pLen*0.3,pLen*pW,0,0);
+    ctx.globalAlpha=bloom;ctx.fill();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(pLen*.85,0);
+    ctx.strokeStyle=rgba(255,255,255,0.18);ctx.lineWidth=0.7;ctx.stroke();
+    ctx.restore();
+    if(wind>0.5&&bloom>0.7&&Math.random()<0.012){
+      const tip={x:fx+Math.cos(pa)*pLen,y:fy+Math.sin(pa)*pLen};
+      spawnPetal(tip.x,tip.y,fl.colorOuter);
+    }
+  }
+
+  const discR=fl.petalLen*0.22*bloom;
+  const cg=ctx.createRadialGradient(fx,fy,0,fx,fy,discR);
+  cg.addColorStop(0,`rgb(${fl.center})`);
+  cg.addColorStop(0.6,rgba(fl.center[0],fl.center[1],fl.center[2],0.9));
+  cg.addColorStop(1,rgba(fl.center[0]*.7,fl.center[1]*.7,fl.center[2]*.7,0.8));
+  ctx.beginPath();ctx.arc(fx,fy,discR,0,Math.PI*2);
+  ctx.fillStyle=cg;ctx.globalAlpha=bloom;ctx.fill();ctx.globalAlpha=1;
+  for(let i=0;i<8;i++){
+    const sa=(i/8)*Math.PI*2+clock*0.2;
+    ctx.beginPath();
+    ctx.arc(fx+Math.cos(sa)*discR*.65,fy+Math.sin(sa)*discR*.65,1.5*bloom,0,Math.PI*2);
+    ctx.fillStyle=rgba(255,240,120,bloom);ctx.fill();
+  }
+}
+
+function drawRain(){
+  if(!rainOn&&drops.length===0)return;
+  if(rainOn&&Math.random()<0.6)spawnDrop();
+  for(let i=drops.length-1;i>=0;i--){
+    const d=drops[i];d.x+=d.vx;d.y+=d.vy;
+    if(d.y>H+10){drops.splice(i,1);continue}
+    ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-d.vx*.5,d.y-d.len);
+    ctx.strokeStyle=rgba(180,220,255,0.45);ctx.lineWidth=0.8;ctx.stroke();
+  }
+}
+
+function drawFallen(){
+  for(let i=fallen.length-1;i>=0;i--){
+    const p=fallen[i];
+    p.wobble+=p.wobbleSpeed;
+    p.vx+=Math.sin(p.wobble)*0.04+wind*0.08;
+    p.vy+=0.06;p.vx*=0.99;p.x+=p.vx;p.y+=p.vy;
+    p.rot+=p.rotV+wind*0.02;p.life-=p.decay;
+    if(p.life<=0||p.y>H+20){fallen.splice(i,1);continue}
+    ctx.save();ctx.globalAlpha=p.life*0.85;
+    ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+    ctx.beginPath();ctx.ellipse(0,0,p.size,p.size*0.45,0,0,Math.PI*2);
+    ctx.fillStyle=`rgb(${p.col})`;ctx.fill();
+    ctx.restore();
+  }
+}
+
+function draw(){
+  wind=lerp(wind,targetWind,.025);
+  dayAmt=lerp(dayAmt,targetDay,.018);
+  bloomAmt=lerp(bloomAmt,targetBloom,.022);
+  drawSky();drawStars();drawCelestials();drawFireflies();
+  drawRain();drawFallen();drawGround();
+  for(const fl of FLOWERS)drawFlower(fl);
+  clock+=0.016;
+  requestAnimationFrame(draw);
+}
+draw();
+
+function toggle(id,onFn,offFn){
+  const b=document.getElementById(id);let on=false;
+  b.addEventListener('click',()=>{
+    on=!on;b.classList.toggle('on',on);on?onFn():offFn();
+  });
+}
+toggle('bBloom',()=>{targetBloom=1},()=>{targetBloom=0.05});
+toggle('bWind',()=>{targetWind=1},()=>{targetWind=0});
+toggle('bDay',()=>{targetDay=1},()=>{targetDay=0});
+toggle('bRain',()=>{rainOn=true},()=>{rainOn=false});
+</script>
 </body>
 </html>
