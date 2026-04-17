@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Digital Flower</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #c8eaff;
+    font-family: sans-serif;
+  }
+
+  .flower-scene {
+    width: 380px;
+    min-height: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    background: linear-gradient(180deg, #c8eaff 0%, #e8f7ff 60%, #d6f0c8 100%);
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 12px 48px #00000022;
+  }
+
+  .sky-sun {
+    position: absolute;
+    top: 32px;
+    right: 70px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #ffe066;
+    box-shadow: 0 0 0 14px #fff6a044, 0 0 0 32px #ffe06618;
+    animation: sunpulse 4s ease-in-out infinite;
+  }
+  @keyframes sunpulse {
+    0%,100% { box-shadow: 0 0 0 14px #fff6a044, 0 0 0 32px #ffe06618; }
+    50% { box-shadow: 0 0 0 22px #fff6a055, 0 0 0 44px #ffe06625; }
+  }
+
+  .cloud {
+    position: absolute;
+    top: 42px;
+    left: 50px;
+    animation: clouddrift 18s linear infinite;
+    opacity: 0.7;
+  }
+  .cloud2 {
+    top: 68px;
+    left: 180px;
+    animation: clouddrift 26s linear infinite;
+    animation-delay: -7s;
+    opacity: 0.5;
+    transform: scale(0.7);
+  }
+  @keyframes clouddrift {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(40px); }
+    100% { transform: translateX(0); }
+  }
+
+  .ground {
+    width: 100%;
+    height: 70px;
+    background: linear-gradient(180deg, #8bc97a 0%, #5a9c42 100%);
+    border-radius: 0 0 24px 24px;
+    flex-shrink: 0;
+  }
+
+  .plant-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  svg.plant-svg {
+    width: 280px;
+    height: 440px;
+    overflow: visible;
+  }
+
+  .stem-path {
+    stroke: #4a8c5c;
+    stroke-width: 7;
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 380;
+    stroke-dashoffset: 380;
+    animation: growstem 1.4s cubic-bezier(0.22,1,0.36,1) 0.2s forwards;
+  }
+  @keyframes growstem {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .leaf {
+    opacity: 0;
+    transform-origin: center;
+    animation: leafbloom 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    transform-box: fill-box;
+  }
+  .leaf1 { animation-delay: 0.7s; }
+  .leaf2 { animation-delay: 1.0s; }
+  .leaf3 { animation-delay: 1.2s; }
+
+  @keyframes leafbloom {
+    0% { opacity: 0; transform: scale(0) rotate(-30deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .leaf-sway {
+    animation: leafsway 3.5s ease-in-out infinite;
+    transform-origin: 50% 100%;
+    transform-box: fill-box;
+  }
+  .leaf-sway2 {
+    animation: leafsway2 4s ease-in-out infinite;
+    transform-origin: 50% 100%;
+    transform-box: fill-box;
+  }
+  @keyframes leafsway {
+    0%,100% { transform: rotate(-4deg); }
+    50% { transform: rotate(5deg); }
+  }
+  @keyframes leafsway2 {
+    0%,100% { transform: rotate(4deg); }
+    50% { transform: rotate(-5deg); }
+  }
+
+  .petal {
+    opacity: 0;
+    transform-origin: 50% 75%;
+    transform-box: fill-box;
+    animation: petalopen 0.6s cubic-bezier(0.34,1.46,0.64,1) forwards;
+  }
+  .petal:nth-child(1) { animation-delay: 1.5s; }
+  .petal:nth-child(2) { animation-delay: 1.65s; }
+  .petal:nth-child(3) { animation-delay: 1.8s; }
+  .petal:nth-child(4) { animation-delay: 1.95s; }
+  .petal:nth-child(5) { animation-delay: 2.1s; }
+  .petal:nth-child(6) { animation-delay: 2.25s; }
+  .petal:nth-child(7) { animation-delay: 2.4s; }
+  .petal:nth-child(8) { animation-delay: 2.55s; }
+
+  @keyframes petalopen {
+    0% { opacity: 0; transform: scale(0) rotate(0deg); }
+    60% { opacity: 1; transform: scale(1.15); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .petal-sway {
+    animation: petalsway 5s ease-in-out infinite;
+    transform-origin: 130px 150px;
+  }
+  @keyframes petalsway {
+    0%,100% { transform: rotate(-1.5deg); }
+    25% { transform: rotate(0.5deg); }
+    50% { transform: rotate(1.5deg); }
+    75% { transform: rotate(-0.5deg); }
+  }
+
+  .flower-center {
+    opacity: 0;
+    transform-origin: 50% 50%;
+    transform-box: fill-box;
+    animation: centerbloom 0.5s cubic-bezier(0.34,1.56,0.64,1) 2.7s forwards;
+  }
+  @keyframes centerbloom {
+    0% { opacity:0; transform: scale(0); }
+    70% { transform: scale(1.18); }
+    100% { opacity:1; transform: scale(1); }
+  }
+
+  .pollen-dot {
+    opacity: 0;
+    animation: pollenpop 0.4s ease-out forwards;
+  }
+  .pollen-dot:nth-child(1) { animation-delay: 3s; }
+  .pollen-dot:nth-child(2) { animation-delay: 3.2s; }
+  .pollen-dot:nth-child(3) { animation-delay: 3.4s; }
+  .pollen-dot:nth-child(4) { animation-delay: 3.6s; }
+  .pollen-dot:nth-child(5) { animation-delay: 3.8s; }
+  .pollen-dot:nth-child(6) { animation-delay: 4.0s; }
+  @keyframes pollenpop {
+    to { opacity: 1; }
+  }
+
+  .dewdrop {
+    opacity: 0;
+    animation: dewfade 1s ease-out forwards;
+  }
+  .dewdrop:nth-child(1) { animation-delay: 3.5s; }
+  .dewdrop:nth-child(2) { animation-delay: 3.8s; }
+  .dewdrop:nth-child(3) { animation-delay: 4.1s; }
+  @keyframes dewfade {
+    to { opacity: 0.7; }
+  }
+
+  .butterfly {
+    opacity: 0;
+    animation: bflyenter 1s ease-out 4.5s forwards;
+  }
+  @keyframes bflyenter {
+    0% { opacity: 0; transform: translate(-80px, 20px) scale(0.6); }
+    100% { opacity: 1; transform: translate(0,0) scale(1); }
+  }
+  .bfly-wing {
+    transform-origin: 50% 100%;
+    transform-box: fill-box;
+    animation: wingflap 0.38s ease-in-out infinite alternate;
+  }
+  .bfly-wing2 {
+    transform-origin: 50% 100%;
+    transform-box: fill-box;
+    animation: wingflap2 0.38s ease-in-out infinite alternate;
+  }
+  @keyframes wingflap {
+    from { transform: scaleY(1) scaleX(1); }
+    to { transform: scaleY(0.3) scaleX(0.8); }
+  }
+  @keyframes wingflap2 {
+    from { transform: scaleY(1) scaleX(-1); }
+    to { transform: scaleY(0.3) scaleX(-0.8); }
+  }
+  .bfly-float {
+    animation: bflyfloat 2.4s ease-in-out infinite;
+  }
+  @keyframes bflyfloat {
+    0%,100% { transform: translate(0,0); }
+    50% { transform: translate(4px, -8px); }
+  }
+
+  .particle {
+    animation: particledrift linear infinite;
+    opacity: 0;
+  }
+  .particle:nth-child(1) { animation-duration: 7s; animation-delay: 5s; }
+  .particle:nth-child(2) { animation-duration: 9s; animation-delay: 6s; }
+  .particle:nth-child(3) { animation-duration: 11s; animation-delay: 7s; }
+  .particle:nth-child(4) { animation-duration: 8s; animation-delay: 8s; }
+  @keyframes particledrift {
+    0% { opacity:0; transform: translateY(0) translateX(0) scale(1); }
+    10% { opacity: 0.8; }
+    80% { opacity: 0.5; }
+    100% { opacity:0; transform: translateY(-120px) translateX(25px) scale(0.4); }
+  }
+</style>
+</head>
+<body>
+
+<div class="flower-scene">
+  <div class="sky-sun"></div>
+
+  <div class="cloud">
+    <svg width="90" height="36" viewBox="0 0 90 36" fill="none">
+      <ellipse cx="45" cy="24" rx="38" ry="14" fill="white" opacity="0.9"/>
+      <ellipse cx="28" cy="22" rx="20" ry="16" fill="white" opacity="0.9"/>
+      <ellipse cx="62" cy="22" rx="18" ry="13" fill="white" opacity="0.9"/>
+    </svg>
+  </div>
+  <div class="cloud cloud2">
+    <svg width="90" height="36" viewBox="0 0 90 36" fill="none">
+      <ellipse cx="45" cy="24" rx="38" ry="14" fill="white" opacity="0.9"/>
+      <ellipse cx="28" cy="22" rx="20" ry="16" fill="white" opacity="0.9"/>
+      <ellipse cx="62" cy="22" rx="18" ry="13" fill="white" opacity="0.9"/>
+    </svg>
+  </div>
+
+  <div class="plant-container">
+    <svg class="plant-svg" viewBox="0 0 260 420">
+
+      <g class="petal-sway" style="animation-delay:3s">
+        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#f4a261" opacity="0.92" transform="rotate(0 130 150)"/></g>
+        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#e8607a" opacity="0.92" transform="rotate(45 130 150)"/></g>
+        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#f4a261" opacity="0.92" transform="rotate(90 130 150)"/></g>
+        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#e8607a" opacity="0.92" transform="rotate(135 130 150)"/></g>
+        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#f4a261" opacity="0.92" transform="rotate(180 130 150)"/></g>
+        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#e8607a" opacity="0.92" transform="rotate(225 130 150)"/></g>
+        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#f4a261" opacity="0.92" transform="rotate(270 130 150)"/></g>
+        <g class="petal"><ellipse cx="130" cy="105" rx="18" ry="38" fill="#e8607a" opacity="0.92" transform="rotate(315 130 150)"/></g>
+      </g>
+
+      <g class="flower-center">
+        <circle cx="130" cy="150" r="26" fill="#f9c74f"/>
+        <circle cx="130" cy="150" r="18" fill="#f3a020"/>
+        <circle cx="130" cy="150" r="10" fill="#e07b00" opacity="0.7"/>
+        <circle cx="124" cy="144" r="3" fill="#ffffff55" opacity="0.7"/>
+
+        <circle cx="130" cy="124" r="3.5" fill="#f9c74f" class="pollen-dot"/>
+        <circle cx="150" cy="136" r="3" fill="#f9e44f" class="pollen-dot"/>
+        <circle cx="148" cy="162" r="3.5" fill="#f9c74f" class="pollen-dot"/>
+        <circle cx="130" cy="172" r="2.5" fill="#f9e44f" class="pollen-dot"/>
+        <circle cx="112" cy="162" r="3" fill="#f9c74f" class="pollen-dot"/>
+        <circle cx="110" cy="138" r="3.5" fill="#f9e44f" class="pollen-dot"/>
+
+        <circle cx="120" cy="130" r="2" fill="#fff5d0" class="dewdrop"/>
+        <circle cx="138" cy="127" r="1.5" fill="#fff5d0" class="dewdrop"/>
+        <circle cx="145" cy="143" r="1.7" fill="#fff5d0" class="dewdrop"/>
+      </g>
+
+      <path class="stem-path"
+        d="M130,390 C130,380 126,360 128,320 C130,290 122,265 125,230 C128,195 120,175 130,155"/>
+
+      <g class="leaf leaf1 leaf-sway" style="transform-origin: 100px 280px;">
+        <ellipse cx="90" cy="265" rx="38" ry="17" fill="#5aaa6e" transform="rotate(-30 90 265)"/>
+        <path d="M105,278 Q75,260 60,252" stroke="#3a8050" stroke-width="1.5" fill="none" opacity="0.6" transform="rotate(-30 90 265)"/>
+      </g>
+
+      <g class="leaf leaf2 leaf-sway2" style="transform-origin: 160px 305px;">
+        <ellipse cx="170" cy="295" rx="36" ry="16" fill="#4fa262" transform="rotate(28 170 295)"/>
+        <path d="M155,306 Q185,290 198,282" stroke="#3a8050" stroke-width="1.5" fill="none" opacity="0.6" transform="rotate(28 170 295)"/>
+      </g>
+
+      <g class="leaf leaf3 leaf-sway" style="transform-origin: 110px 225px; animation-delay:1.5s;">
+        <ellipse cx="100" cy="215" rx="28" ry="12" fill="#63ba78" transform="rotate(-22 100 215)"/>
+      </g>
+
+      <g class="butterfly" style="transform: translate(68px, 105px);">
+        <g class="bfly-float">
+          <ellipse class="bfly-wing" cx="-12" cy="0" rx="16" ry="11" fill="#a78bfa" opacity="0.85"/>
+          <ellipse class="bfly-wing" cx="-10" cy="6" rx="11" ry="8" fill="#c4b5fd" opacity="0.7"/>
+          <ellipse class="bfly-wing2" cx="12" cy="0" rx="16" ry="11" fill="#a78bfa" opacity="0.85"/>
+          <ellipse class="bfly-wing2" cx="10" cy="6" rx="11" ry="8" fill="#c4b5fd" opacity="0.7"/>
+          <ellipse cx="0" cy="2" rx="3" ry="8" fill="#4c1d95" opacity="0.9"/>
+          <line x1="-2" y1="-6" x2="-14" y2="-20" stroke="#4c1d95" stroke-width="1" opacity="0.7"/>
+          <line x1="2" y1="-6" x2="14" y2="-20" stroke="#4c1d95" stroke-width="1" opacity="0.7"/>
+          <circle cx="-14" cy="-20" r="2" fill="#a78bfa"/>
+          <circle cx="14" cy="-20" r="2" fill="#a78bfa"/>
+        </g>
+      </g>
+
+      <circle cx="105" cy="200" r="4" fill="#f9c74f" opacity="0.7" class="particle"/>
+      <circle cx="152" cy="175" r="3" fill="#f4a261" opacity="0.6" class="particle"/>
+      <circle cx="120" cy="180" r="2.5" fill="#e8607a" opacity="0.5" class="particle"/>
+      <circle cx="145" cy="195" r="2" fill="#f9c74f" opacity="0.65" class="particle"/>
+    </svg>
+  </div>
+
+  <div class="ground"></div>
+</div>
+
+</body>
+</html>
